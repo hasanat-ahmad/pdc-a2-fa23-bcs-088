@@ -18,7 +18,9 @@ import json
 import math
 import os
 import random
+import subprocess
 import time
+import zipfile
 from pathlib import Path
 
 import torch
@@ -45,6 +47,7 @@ WORKERS = os.cpu_count() or 4
 INPUT = Path("/kaggle/input")
 BATCH_DATASET = "fa23-bcs-088-batches"   # Jenkins uploads the new data/*.csv here
 OUT = Path("/kaggle/working")
+UNZIP_DIR = Path("/tmp/food101")          # temp disk, NOT /kaggle/working (that would become output)
 MEAN, STD = (0.485, 0.456, 0.406), (0.229, 0.224, 0.225)
 
 
@@ -62,10 +65,35 @@ def walk_inputs(max_depth=5):
 
 
 def find_food_root():
-    for root, _, files in walk_inputs():
-        if root.name == "meta" and "classes.txt" in files and (root.parent / "images").is_dir():
-            return root.parent
-    raise SystemExit("Food-101 not found: add dansbecker/food-101 to dataset_sources")
+    """dansbecker/food-101 is ONE file, food-101.zip (5 GB), which Kaggle does not unzip.
+    Unzip it once into the session's temp disk (still on Kaggle, nothing is downloaded),
+    then return the folder that contains meta/ and images/."""
+    def search(base):
+        for root, dirs, files in os.walk(base):
+            depth = len(Path(root).relative_to(base).parts)
+            dirs[:] = [d for d in dirs if d != "images" and depth < 5]
+            if Path(root).name == "meta" and "classes.txt" in files and (Path(root).parent / "images").is_dir():
+                return Path(root).parent
+        return None
+
+    found = search(INPUT)                      # in case the dataset is ever provided unzipped
+    if found:
+        return found
+    zips = find_files(lambda f: f.lower().endswith(".zip") and "food" in f.lower())
+    if not zips:
+        raise SystemExit("Food-101 not found: add dansbecker/food-101 to dataset_sources")
+    found = search(UNZIP_DIR) if UNZIP_DIR.exists() else None
+    if not found:
+        log(f"unzipping {zips[0]} -> {UNZIP_DIR} ...")
+        UNZIP_DIR.mkdir(parents=True, exist_ok=True)
+        if subprocess.run(["unzip", "-q", "-o", str(zips[0]), "-d", str(UNZIP_DIR)]).returncode != 0:
+            with zipfile.ZipFile(zips[0]) as z:          # fallback if `unzip` is missing
+                z.extractall(UNZIP_DIR)
+        log("unzip done")
+        found = search(UNZIP_DIR)
+    if not found:
+        raise SystemExit(f"meta/classes.txt not found inside {zips[0]}")
+    return found
 
 
 def find_files(match):
