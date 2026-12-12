@@ -42,7 +42,7 @@
           <variable>KAGGLE_API_TOKEN</variable>
         </org.jenkinsci.plugins.credentialsbinding.impl.StringBinding>
         <org.jenkinsci.plugins.credentialsbinding.impl.UsernamePasswordMultiBinding>
-          <credentialsId>dockerhub</credentialsId>
+          <credentialsId>883127d7-7bb6-43f7-a5bb-c567454d46f2</credentialsId>
           <usernameVariable>DOCKERHUB_USER</usernameVariable>
           <passwordVariable>DOCKERHUB_TOKEN</passwordVariable>
         </org.jenkinsci.plugins.credentialsbinding.impl.UsernamePasswordMultiBinding>

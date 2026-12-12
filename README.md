@@ -86,7 +86,7 @@ curl localhost:8000/accuracy
 * **Build Triggers**: GitHub hook trigger for GITScm polling
   (GitHub repo → Settings → Webhooks → `http://<ec2-ip>:8080/github-webhook/`, content type JSON)
 * **Build Environment → Use secret text(s) or file(s)**:
-  Secret text `KAGGLE_API_TOKEN`; Username and password (separated) `DOCKERHUB_USER` / `DOCKERHUB_TOKEN`
+  Secret text `KAGGLE_API_TOKEN`; Username and password (separated) `DOCKERHUB_USER` / `DOCKERHUB_TOKEN` (Docker Hub credential id `883127d7-7bb6-43f7-a5bb-c567454d46f2`)
 * **Build step → Execute shell**: `bash jenkins/build.sh`
 * **Security**: Authorization = "Logged-in users can do anything" + "Allow anonymous read access"
 
