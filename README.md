@@ -55,15 +55,15 @@ push data/batch_XX.csv ─► GitHub webhook ─► Jenkins (EC2)
 | `<kaggle-user>/fa23-bcs-088-checkpoint` | `model.pt` + `metrics.json` of the deployed model |
 | `<kaggle-user>/pdc-a2-fa23-bcs-088-train` | the training kernel (`kaggle/`) |
 
-## VM setup (Ubuntu, t3.medium 4 GB, ports 8080 + 8000 open)
+## VM setup (EC2 t3a.medium, Ubuntu 26.04, 30 GB, Elastic IP 52.204.166.232, ports 8080 + 8000 open)
 
 ```bash
-sudo apt update && sudo apt install -y docker.io git curl python3-pip fontconfig openjdk-21-jre
+sudo apt update && sudo apt install -y docker.io git curl wget python3-pip fontconfig openjdk-21-jre-headless
 sudo fallocate -l 4G /swapfile && sudo chmod 600 /swapfile && sudo mkswap /swapfile && sudo swapon /swapfile
 echo '/swapfile none swap sw 0 0' | sudo tee -a /etc/fstab
 sudo pip install --break-system-packages kaggle            # Kaggle CLI for every user incl. jenkins
 # Jenkins (see https://www.jenkins.io/doc/book/installing/linux/ if the key URL changed)
-sudo wget -O /etc/apt/keyrings/jenkins-keyring.asc https://pkg.jenkins.io/debian-stable/jenkins.io-2023.key
+sudo wget -O /etc/apt/keyrings/jenkins-keyring.asc https://pkg.jenkins.io/debian-stable/jenkins.io-2026.key
 echo "deb [signed-by=/etc/apt/keyrings/jenkins-keyring.asc] https://pkg.jenkins.io/debian-stable binary/" | sudo tee /etc/apt/sources.list.d/jenkins.list
 sudo apt update && sudo apt install -y jenkins
 sudo usermod -aG docker jenkins && sudo usermod -aG docker ubuntu && sudo systemctl restart jenkins
