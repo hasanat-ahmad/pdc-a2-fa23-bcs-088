@@ -61,7 +61,8 @@ push data/batch_XX.csv ─► GitHub webhook ─► Jenkins (EC2)
 sudo apt update && sudo apt install -y docker.io git curl wget python3-pip fontconfig openjdk-21-jre-headless
 sudo fallocate -l 4G /swapfile && sudo chmod 600 /swapfile && sudo mkswap /swapfile && sudo swapon /swapfile
 echo '/swapfile none swap sw 0 0' | sudo tee -a /etc/fstab
-sudo pip install --break-system-packages kaggle            # Kaggle CLI for every user incl. jenkins
+sudo apt install -y python3-venv && sudo python3 -m venv /opt/kaggle    # own venv: Debian's certifi blocks a system pip install
+sudo /opt/kaggle/bin/pip install kaggle six && sudo ln -sf /opt/kaggle/bin/kaggle /usr/local/bin/kaggle
 # Jenkins (see https://www.jenkins.io/doc/book/installing/linux/ if the key URL changed)
 sudo wget -O /etc/apt/keyrings/jenkins-keyring.asc https://pkg.jenkins.io/debian-stable/jenkins.io-2026.key
 echo "deb [signed-by=/etc/apt/keyrings/jenkins-keyring.asc] https://pkg.jenkins.io/debian-stable binary/" | sudo tee /etc/apt/sources.list.d/jenkins.list
