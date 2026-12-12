@@ -1,0 +1,18 @@
+{
+  "id": "hasanatahmad088/pdc-a2-fa23-bcs-088-train",
+  "title": "pdc-a2-fa23-bcs-088-train",
+  "code_file": "train.py",
+  "language": "python",
+  "kernel_type": "script",
+  "is_private": true,
+  "enable_gpu": true,
+  "enable_internet": true,
+  "machine_shape": "NvidiaTeslaT4",
+  "dataset_sources": [
+    "dansbecker/food-101",
+    "hasanatahmad088/fa23-bcs-088-batches",
+    "hasanatahmad088/fa23-bcs-088-checkpoint"
+  ],
+  "competition_sources": [],
+  "kernel_sources": []
+}

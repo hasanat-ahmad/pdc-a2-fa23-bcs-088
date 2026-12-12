@@ -1,0 +1,8 @@
+# trained model is downloaded from Kaggle by Jenkins, never committed
+model/
+.kaggle_upload/
+train.txt
+test.txt
+__pycache__/
+*.pyc
+.DS_Store
