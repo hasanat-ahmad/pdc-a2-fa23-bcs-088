@@ -89,10 +89,26 @@ def find_food_root():
         if subprocess.run(["unzip", "-q", "-o", str(zips[0]), "-d", str(UNZIP_DIR)]).returncode != 0:
             with zipfile.ZipFile(zips[0]) as z:          # fallback if `unzip` is missing
                 z.extractall(UNZIP_DIR)
-        log("unzip done")
+        # the zip may hold another archive (e.g. the original food-101.tar.gz): unpack those too
+        for _ in range(3):
+            inner = [p for p in UNZIP_DIR.rglob("*")
+                     if p.is_file() and p.name.lower().endswith((".tar.gz", ".tgz", ".tar", ".zip"))]
+            if not inner:
+                break
+            for a in inner:
+                log(f"unpacking inner archive {a.name} ({a.stat().st_size / 1e9:.1f} GB) ...")
+                if a.name.lower().endswith(".zip"):
+                    ok = subprocess.run(["unzip", "-q", "-o", str(a), "-d", str(a.parent)]).returncode == 0
+                else:
+                    ok = subprocess.run(["tar", "-xf", str(a), "-C", str(a.parent)]).returncode == 0
+                if not ok:
+                    raise SystemExit(f"could not unpack {a}")
+                a.unlink()                               # free the disk space
+        log("unpack done")
         found = search(UNZIP_DIR)
     if not found:
-        raise SystemExit(f"meta/classes.txt not found inside {zips[0]}")
+        listing = sorted(str(p.relative_to(UNZIP_DIR)) for p in UNZIP_DIR.rglob("*") if "images/" not in str(p))[:60]
+        raise SystemExit(f"meta/classes.txt not found inside {zips[0]}; unpacked contents: {listing}")
     return found
 
 
